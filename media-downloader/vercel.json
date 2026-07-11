@@ -1,0 +1,7 @@
+{
+  "rewrites": [
+    { "source": "/api/info", "destination": "/api/index" },
+    { "source": "/api/download", "destination": "/api/index" },
+    { "source": "/", "destination": "/api/index" }
+  ]
+}

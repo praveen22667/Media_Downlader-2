@@ -1,0 +1,89 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Fetch — grab video &amp; audio from a link</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/style.css">
+</head>
+<body>
+
+<div class="scanline" aria-hidden="true"></div>
+
+<main class="page">
+
+  <header class="hero">
+    <div class="hero-eyebrow">
+      <span class="dot"></span>
+      <span>SOURCE → FILE</span>
+    </div>
+    <h1 class="hero-title">Fetch</h1>
+    <p class="hero-sub">Paste a YouTube or Instagram link. Get the file. Nothing else.</p>
+  </header>
+
+  <section class="deck" id="deck">
+
+    <form id="linkForm" class="link-row" autocomplete="off">
+      <input
+        id="urlInput"
+        class="link-input"
+        type="url"
+        inputmode="url"
+        placeholder="https://youtube.com/watch?v=… or https://instagram.com/reel/…"
+        required
+      />
+      <button type="submit" class="btn btn-primary" id="fetchBtn">
+        <span class="btn-label">Read link</span>
+      </button>
+    </form>
+
+    <p class="hint">Supports YouTube videos/shorts and public Instagram posts/reels.</p>
+
+    <div id="status" class="status" hidden></div>
+
+    <div id="result" class="result" hidden>
+      <div class="result-media">
+        <img id="thumb" class="thumb" alt="" />
+        <div class="signal-chain" aria-hidden="true">
+          <span class="node node-a"></span>
+          <span class="wire"></span>
+          <span class="node node-b"></span>
+        </div>
+      </div>
+
+      <div class="result-body">
+        <p class="eyebrow" id="uploader">—</p>
+        <h2 class="result-title" id="title">—</h2>
+        <p class="meta" id="duration"></p>
+
+        <label class="field-label" for="formatSelect">Quality</label>
+        <select id="formatSelect" class="select"></select>
+
+        <button id="downloadBtn" class="btn btn-accent">
+          <span class="btn-label">Download</span>
+        </button>
+
+        <div id="progress" class="progress" hidden>
+          <div class="progress-track"><div class="progress-fill"></div></div>
+          <span class="progress-text">Pulling the file down…</span>
+        </div>
+      </div>
+    </div>
+
+  </section>
+
+  <footer class="footnote">
+    <p>
+      Only download content you own or have the right to use. Respect each
+      platform's Terms of Service and copyright law — this tool doesn't
+      grant any rights it doesn't already have.
+    </p>
+  </footer>
+
+</main>
+
+<script src="/script.js"></script>
+</body>
+</html>
