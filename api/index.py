@@ -87,34 +87,39 @@ def get_info():
     except Exception as e:
         return jsonify({"error": f"Unexpected error: {clean_error(str(e))}"}), 500
 
-    # Build a simple list of downloadable quality options
+    # Build a simple list of downloadable quality options.
+    #
+    # NOTE: This deployment runs on Vercel, which has no ffmpeg available.
+    # yt-dlp normally gets top resolutions by downloading separate video-only
+    # and audio-only streams and merging them with ffmpeg. Without ffmpeg,
+    # that merge fails, so we intentionally only offer formats that already
+    # have video+audio combined into a single stream (has_video and
+    # has_audio both true). This caps the max available quality (YouTube in
+    # particular often only offers its highest resolutions as split
+    # streams), but every option shown is guaranteed to download cleanly.
     formats = []
     seen_labels = set()
     for f in info.get("formats", []) or []:
-        if f.get("vcodec") == "none" and f.get("acodec") == "none":
+        has_audio = f.get("acodec") != "none"
+        has_video = f.get("vcodec") != "none"
+        if not (has_audio and has_video):
             continue
         height = f.get("height")
         ext = f.get("ext")
-        has_audio = f.get("acodec") != "none"
-        has_video = f.get("vcodec") != "none"
-        if has_video:
-            label = f"{height}p" if height else (f.get("format_note") or f.get("format_id"))
-            kind = "video+audio" if has_audio else "video only"
-        else:
-            label = f.get("format_note") or "audio"
-            kind = "audio only"
-        key = (label, kind, ext)
+        label = f"{height}p" if height else (f.get("format_note") or f.get("format_id"))
+        key = (label, ext)
         if key in seen_labels:
             continue
         seen_labels.add(key)
         formats.append({
             "format_id": f.get("format_id"),
-            "label": f"{label} · {kind} · .{ext}",
+            "label": f"{label} · .{ext}",
             "ext": ext,
         })
 
-    # Fallback: always offer a "best" option
-    formats.append({"format_id": "best", "label": "Best available · .mp4", "ext": "mp4"})
+    # Fallback: a "best" option that still resolves to a single pre-muxed
+    # stream (see the "best" handling in /api/download below).
+    formats.append({"format_id": "best", "label": "Best available (no merge needed) · .mp4", "ext": "mp4"})
 
     return jsonify({
         "title": info.get("title") or "Untitled",
@@ -139,13 +144,15 @@ def download():
     job_id = uuid.uuid4().hex
     out_template = os.path.join(DOWNLOAD_DIR, f"{job_id}.%(ext)s")
 
+    # No ffmpeg on Vercel, so we never request a merge. "best" here means
+    # "best single pre-muxed stream" (yt-dlp's own definition of `best`
+    # when ffmpeg isn't available for merging), not "best split streams."
     ydl_opts = {
         "quiet": True,
         "no_warnings": True,
         "noplaylist": True,
         "outtmpl": out_template,
-        "format": f"{format_id}+bestaudio/best" if format_id != "best" else "bestvideo+bestaudio/best",
-        "merge_output_format": "mp4",
+        "format": format_id if format_id != "best" else "best",
     }
 
     try:
